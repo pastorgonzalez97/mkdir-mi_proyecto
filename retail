@@ -1,0 +1,183 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": [],
+      "authorship_tag": "ABX9TyN625bT4KcOX58oBLveM2Ns",
+      "include_colab_link": true
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {
+        "id": "view-in-github",
+        "colab_type": "text"
+      },
+      "source": [
+        "<a href=\"https://colab.research.google.com/github/pastorgonzalez97/mkdir-mi_proyecto/blob/main/retail\" target=\"_parent\"><img src=\"https://colab.research.google.com/assets/colab-badge.svg\" alt=\"Open In Colab\"/></a>"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import numpy as np\n",
+        "\n",
+        "# ==========================================\n",
+        "# 1. SIMULACIÓN DEL DATASET (Para que corra directo)\n",
+        "# ==========================================\n",
+        "# Configuramos una semilla para que los números aleatorios siempre sean los mismos\n",
+        "np.random.seed(42)\n",
+        "num_registros = 1000\n",
+        "\n",
+        "# Generamos datos ficticios basados en la descripción del ejercicio\n",
+        "id_transaccion = np.arange(1000, 1000 + num_registros)\n",
+        "generos = np.random.choice(['Femenino', 'Masculino'], size=num_registros, p=[0.52, 0.48])\n",
+        "edades = np.random.randint(18, 70, size=num_registros)\n",
+        "categorias = np.random.choice(['Electrónica', 'Ropa', 'Hogar', 'Alimentos'], size=num_registros)\n",
+        "cantidades = np.random.randint(1, 6, size=num_registros)\n",
+        "\n",
+        "# Asignamos precios unitarios lógicos según la categoría usando un bucle simple\n",
+        "precios_base = {'Electrónica': 300.0, 'Ropa': 45.0, 'Hogar': 120.0, 'Alimentos': 15.0}\n",
+        "precio_unitario = np.array([precios_base[cat] + np.random.uniform(-5, 5) for cat in categorias])\n",
+        "\n",
+        "# El importe total es simplemente: cantidad * precio unitario\n",
+        "importe_total = cantidades * precio_unitario\n",
+        "\n",
+        "print(f\"¡Dataset sintético creado con éxito! ({num_registros} transacciones cargadas en NumPy).\\n\")\n",
+        "print(\"-\" * 60)\n",
+        "\n",
+        "# ==========================================\n",
+        "# 2. RESOLUCIÓN DE LAS PREGUNTAS DEL EJERCICIO\n",
+        "# ==========================================\n",
+        "\n",
+        "print(\"ANÁLISIS EXPLORATORIO DE DATOS (EDA) CON NUMPY\\n\")\n",
+        "\n",
+        "# --- Pregunta 1: ¿Cómo influyen la edad y el género en el comportamiento de compra? ---\n",
+        "print(\"1. COMPORTAMIENTO POR GÉNERO Y EDAD:\")\n",
+        "\n",
+        "# Filtros por género\n",
+        "filtro_femenino = (generos == 'Femenino')\n",
+        "filtro_masculino = (generos == 'Masculino')\n",
+        "\n",
+        "promedio_f = np.mean(importe_total[filtro_femenino])\n",
+        "promedio_m = np.mean(importe_total[filtro_masculino])\n",
+        "\n",
+        "print(f\"  - Gasto promedio (Mujeres): ${promedio_f:.2f}\")\n",
+        "print(f\"  - Gasto promedio (Hombres): ${promedio_m:.2f}\")\n",
+        "\n",
+        "# Filtros por rango de edad (Jóvenes vs Adultos Mayores)\n",
+        "filtro_jovenes = (edades < 30)\n",
+        "filtro_adultos = (edades >= 50)\n",
+        "\n",
+        "print(f\"  - Gasto promedio de clientes jóvenes (<30 años): ${np.mean(importe_total[filtro_jovenes]):.2f}\")\n",
+        "print(f\"  - Gasto promedio de clientes mayores (>=50 años): ${np.mean(importe_total[filtro_adultos]):.2f}\")\n",
+        "print(\"-\" * 60)\n",
+        "\n",
+        "\n",
+        "# --- Pregunta 2: ¿Qué categorías de productos son las más atractivas? ---\n",
+        "print(\"2. CATEGORÍAS MÁS ATRACTIVAS (Por volumen de ventas):\")\n",
+        "\n",
+        "# np.unique nos cuenta cuántas veces aparece cada categoría en el dataset\n",
+        "categorias_unicas, conteo_ventas = np.unique(categorias, return_counts=True)\n",
+        "\n",
+        "for cat, conteo in zip(categorias_unicas, conteo_ventas):\n",
+        "    print(f\"  - Categoría: {cat:<12} | Transacciones: {conteo} veces comprada\")\n",
+        "\n",
+        "# Buscamos cuál es el número mayor en el conteo para saber el ganador\n",
+        "indice_ganador = np.argmax(conteo_ventas)\n",
+        "print(f\"  >> La categoría más atractiva/buscada es: {categorias_unicas[indice_ganador]} <<\")\n",
+        "print(\"-\" * 60)\n",
+        "\n",
+        "\n",
+        "# --- Pregunta 3: Distribución de los precios de los productos por categoría ---\n",
+        "print(\"3. DISTRIBUCIÓN DE PRECIOS POR CATEGORÍA:\")\n",
+        "\n",
+        "# Analizamos la dispersión de precios para entender el catálogo usando estadísticas básicas\n",
+        "for cat in categorias_unicas:\n",
+        "    filtro_cat = (categorias == cat)\n",
+        "    precios_de_categoria = precio_unitario[filtro_cat]\n",
+        "\n",
+        "    precio_min = np.min(precios_de_categoria)\n",
+        "    precio_max = np.max(precios_de_categoria)\n",
+        "    mediana_precio = np.median(precios_de_categoria)\n",
+        "\n",
+        "    print(f\"  - {cat:<12} -> Rango: [${precio_min:.2f} - ${precio_max:.2f}] | Mediana: ${mediana_precio:.2f}\")\n",
+        "print(\"-\" * 60)\n",
+        "\n",
+        "\n",
+        "# --- Pregunta 4: Patrones en función del número de artículos adquiridos ---\n",
+        "print(\"4. ANÁLISIS POR CANTIDAD DE ARTÍCULOS:\")\n",
+        "\n",
+        "articulos_unicos = np.unique(cantidades)\n",
+        "for cant in articulos_unicos:\n",
+        "    filtro_cant = (cantidades == cant)\n",
+        "    gasto_promedio_por_ticket = np.mean(importe_total[filtro_cant])\n",
+        "    print(f\"  - Transacciones con {cant} artículo(s) promedian un gasto total de: ${gasto_promedio_por_ticket:.2f}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "ElqtEj8WIBcT",
+        "outputId": "2676caa2-c041-4751-99e9-ea88ca854b68"
+      },
+      "execution_count": 1,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "¡Dataset sintético creado con éxito! (1000 transacciones cargadas en NumPy).\n",
+            "\n",
+            "------------------------------------------------------------\n",
+            "ANÁLISIS EXPLORATORIO DE DATOS (EDA) CON NUMPY\n",
+            "\n",
+            "1. COMPORTAMIENTO POR GÉNERO Y EDAD:\n",
+            "  - Gasto promedio (Mujeres): $377.22\n",
+            "  - Gasto promedio (Hombres): $341.63\n",
+            "  - Gasto promedio de clientes jóvenes (<30 años): $294.33\n",
+            "  - Gasto promedio de clientes mayores (>=50 años): $393.94\n",
+            "------------------------------------------------------------\n",
+            "2. CATEGORÍAS MÁS ATRACTIVAS (Por volumen de ventas):\n",
+            "  - Categoría: Alimentos    | Transacciones: 273 veces comprada\n",
+            "  - Categoría: Electrónica  | Transacciones: 243 veces comprada\n",
+            "  - Categoría: Hogar        | Transacciones: 224 veces comprada\n",
+            "  - Categoría: Ropa         | Transacciones: 260 veces comprada\n",
+            "  >> La categoría más atractiva/buscada es: Alimentos <<\n",
+            "------------------------------------------------------------\n",
+            "3. DISTRIBUCIÓN DE PRECIOS POR CATEGORÍA:\n",
+            "  - Alimentos    -> Rango: [$10.03 - $19.89] | Mediana: $14.69\n",
+            "  - Electrónica  -> Rango: [$295.05 - $305.00] | Mediana: $300.35\n",
+            "  - Hogar        -> Rango: [$115.02 - $124.96] | Mediana: $120.41\n",
+            "  - Ropa         -> Rango: [$40.09 - $49.96] | Mediana: $45.15\n",
+            "------------------------------------------------------------\n",
+            "4. ANÁLISIS POR CANTIDAD DE ARTÍCULOS:\n",
+            "  - Transacciones con 1 artículo(s) promedian un gasto total de: $113.88\n",
+            "  - Transacciones con 2 artículo(s) promedian un gasto total de: $216.45\n",
+            "  - Transacciones con 3 artículo(s) promedian un gasto total de: $323.62\n",
+            "  - Transacciones con 4 artículo(s) promedian un gasto total de: $466.57\n",
+            "  - Transacciones con 5 artículo(s) promedian un gasto total de: $651.83\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [],
+      "metadata": {
+        "id": "hmALMvOMInrV"
+      },
+      "execution_count": null,
+      "outputs": []
+    }
+  ]
+}
